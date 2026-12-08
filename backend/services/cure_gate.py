@@ -54,4 +54,21 @@ def triage() -> dict[str, Any]:
 def board() -> dict[str, Any]:
     t = triage()
     from services.rules import rules_bundle
-    return {"title": '轮胎硫化台', "triage": t, "chain": '生胎入模 → 硫化批 → 温压曲线 → 硫变仪读点 → 出模冷却 → 均匀性测 → 动平衡复检 → 出厂硫化签', "rules": rules_bundle()}
+    from services import tc04_gate
+    tc04 = tc04_gate.audit()
+    if tc04["services_red"]:
+        for svc in tc04["services_red"]:
+            t["items"].append({
+                "kind": "TC04门闩红",
+                "ref": svc,
+                "text": "未闭曲线/未挂边读点/出模假绿，须分服务救绿",
+            })
+        t["count"] = len(t["items"])
+    return {
+        "title": '轮胎硫化台',
+        "triage": t,
+        "chain": '生胎入模 → 硫化批 → 温压曲线 → 硫变仪读点 → 出模冷却 → 均匀性测 → 动平衡复检 → 出厂硫化签',
+        "tc04": tc04,
+        "gate_open": not tc04["services_red"] and tc04["all_green"],
+        "rules": rules_bundle(),
+    }

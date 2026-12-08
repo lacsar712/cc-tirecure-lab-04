@@ -31,6 +31,48 @@
         TC.renderReadiness(document.getElementById("readiness-box"), out.readiness);
       } catch (ex) { TC.flash(ex, true); }
     };
+    const rd = (id) => document.getElementById(id).value.trim();
+    const out = () => document.getElementById("tc04-out");
+    const payload = () => ({
+      curve_no: rd("tc04-curve"),
+      batch_no: rd("tc04-batch"),
+      rheo_no: rd("tc04-rheo"),
+      tc90_s: rd("tc04-tc90"),
+    });
+    const btnDirect = document.getElementById("btn-tc04-direct");
+    if (btnDirect) btnDirect.onclick = async () => {
+      try {
+        const r = await TC.post("/api/tc04/direct", payload());
+        out().textContent = JSON.stringify(r, null, 2);
+        TC.flash("甲侧已落主行与边", false);
+        await refresh();
+      } catch (ex) { TC.flash(ex, true); out().textContent = String(ex.message || ex); }
+    };
+    const btnShadow = document.getElementById("btn-tc04-shadow");
+    if (btnShadow) btnShadow.onclick = async () => {
+      try {
+        const r = await TC.post("/api/tc04/shadow", payload());
+        out().textContent = JSON.stringify(r, null, 2);
+        TC.flash("乙侧未闭意图已入旁路账册", false);
+      } catch (ex) { TC.flash(ex, true); out().textContent = String(ex.message || ex); }
+    };
+    const btnPromote = document.getElementById("btn-tc04-promote");
+    if (btnPromote) btnPromote.onclick = async () => {
+      try {
+        const r = await TC.post("/api/tc04/promote", { curve_no: rd("tc04-curve") });
+        out().textContent = JSON.stringify(r, null, 2);
+        TC.flash("未闭意图已升正", false);
+        await refresh();
+      } catch (ex) { TC.flash(ex, true); out().textContent = String(ex.message || ex); }
+    };
+    const btnAudit = document.getElementById("btn-audit");
+    if (btnAudit) btnAudit.onclick = async () => {
+      try {
+        const ref = rd("tc04-batch") || document.getElementById("cross-ref").value.trim();
+        const audit = await TC.get("/api/tc04/audit?ref=" + encodeURIComponent(ref));
+        TC.renderAudit(document.getElementById("audit-box"), audit);
+      } catch (ex) { TC.flash(ex, true); }
+    };
   }
   function start() {
     bind();

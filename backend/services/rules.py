@@ -10,15 +10,16 @@ PRODUCT = 'cc-tirecure-lab'
 def rule_greens_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """生胎入模入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '生胎入模'
     status = str(row.get("status") or '草稿')
     return {
         "step": 1,
         "slug": 'greens',
-        "title": '生胎入模',
+        "title": title,
         "table": 'green_tire',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_greens_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -34,15 +35,16 @@ def rule_greens_blockers(row: dict[str, Any] | None = None) -> list[str]:
 def rule_batches_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """硫化批入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '硫化批'
     status = str(row.get("status") or '试硫')
     return {
         "step": 2,
         "slug": 'batches',
-        "title": '硫化批',
+        "title": title,
         "table": 'cure_batch',
         "status": status,
         "default_status": '试硫',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_batches_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -58,15 +60,16 @@ def rule_batches_blockers(row: dict[str, Any] | None = None) -> list[str]:
 def rule_curves_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """温压曲线入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '温压曲线'
     status = str(row.get("status") or '待开')
     return {
         "step": 3,
         "slug": 'curves',
-        "title": '温压曲线',
+        "title": title,
         "table": 'press_curve',
         "status": status,
         "default_status": '待开',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_curves_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -82,15 +85,16 @@ def rule_curves_blockers(row: dict[str, Any] | None = None) -> list[str]:
 def rule_rheos_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """硫变仪读点入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '硫变仪读点'
     status = str(row.get("status") or '未记')
     return {
         "step": 4,
         "slug": 'rheos',
-        "title": '硫变仪读点',
+        "title": title,
         "table": 'rheometer_point',
         "status": status,
         "default_status": '未记',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_rheos_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -106,15 +110,16 @@ def rule_rheos_blockers(row: dict[str, Any] | None = None) -> list[str]:
 def rule_cools_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """出模冷却入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '出模冷却'
     status = str(row.get("status") or '降温中')
     return {
         "step": 5,
         "slug": 'cools',
-        "title": '出模冷却',
+        "title": title,
         "table": 'demold_cool',
         "status": status,
         "default_status": '降温中',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_cools_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -130,15 +135,16 @@ def rule_cools_blockers(row: dict[str, Any] | None = None) -> list[str]:
 def rule_unifys_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """均匀性测入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '均匀性测'
     status = str(row.get("status") or '待测')
     return {
         "step": 6,
         "slug": 'unifys',
-        "title": '均匀性测',
+        "title": title,
         "table": 'uniformity_check',
         "status": status,
         "default_status": '待测',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_unifys_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -154,15 +160,16 @@ def rule_unifys_blockers(row: dict[str, Any] | None = None) -> list[str]:
 def rule_balances_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """动平衡复检入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '动平衡复检'
     status = str(row.get("status") or '未测')
     return {
         "step": 7,
         "slug": 'balances',
-        "title": '动平衡复检',
+        "title": title,
         "table": 'balance_recheck',
         "status": status,
         "default_status": '未测',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_balances_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -178,15 +185,16 @@ def rule_balances_blockers(row: dict[str, Any] | None = None) -> list[str]:
 def rule_certs_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """出厂硫化签入口规则：状态与邻工序对照。"""
     row = row or {}
+    title = '出厂硫化签'
     status = str(row.get("status") or '草稿')
     return {
         "step": 8,
         "slug": 'certs',
-        "title": '出厂硫化签',
+        "title": title,
         "table": 'cure_cert',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_certs_blockers(row: dict[str, Any] | None = None) -> list[str]:

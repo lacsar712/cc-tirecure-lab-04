@@ -129,6 +129,58 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    from services import TC04_MOD
+    tc04 = import_module(f"services.{TC04_MOD}")
+    if method == "GET" and path == "/api/tc04/audit":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(tc04.audit(ref=req.query.get("ref") or "")) + (None, None, None)
+    if method == "GET" and path == "/api/tc04/archive":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({"items": tc04.archive_shadow()}) + (None, None, None)
+    if method == "POST" and path == "/api/tc04/direct":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        try:
+            item = tc04.record_tc90_direct(body or {}, u["username"])
+        except tc04.UnclosedCurveError as e:
+            return json_bytes({"error": str(e), "code": "unclosed_curve"}, 409) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+    if method == "POST" and path == "/api/tc04/shadow":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        try:
+            item = tc04.record_tc90_shadow(body or {}, u["username"])
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+    if method == "POST" and path == "/api/tc04/promote":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        curve_no = str((body or {}).get("curve_no") or "").strip()
+        if not curve_no:
+            return json_bytes({"error": "curve_no不能为空"}, 400) + (None, None, None)
+        try:
+            item = tc04.promote_shadow(curve_no, u["username"])
+        except tc04.UnclosedCurveError as e:
+            return json_bytes({"error": str(e), "code": "unclosed_curve"}, 409) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"
@@ -154,6 +206,8 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             svc = import_module(f"services.{modname}")
             try:
                 item = svc.create_item(body or {}, u["username"])
+            except tc04.UnclosedCurveError as e:
+                return json_bytes({"error": str(e), "code": "unclosed_curve"}, 409) + (None, None, None)
             except ValueError as e:
                 return json_bytes({"error": str(e)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)

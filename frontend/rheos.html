@@ -45,6 +45,22 @@
       <div id="readiness-box" class="muted" style="margin-top:10px"></div>
     </section>
     <section class="card">
+      <div class="card-head"><h2>TC04 读点受控写入（未闭拒写）</h2></div>
+      <p class="muted">曲线未闭时，甲侧直写同事务拒主行与挂靠边；乙侧只入旁路账册，未闭意图沉只读归档。</p>
+      <div class="grid-form" data-write-only>
+        <label>curve_no<input id="tc04-curve" type="text" /></label>
+        <label>batch_no<input id="tc04-batch" type="text" /></label>
+        <label>rheo_no<input id="tc04-rheo" type="text" /></label>
+        <label>tc90_s<input id="tc04-tc90" type="number" /></label>
+        <button type="button" id="btn-tc04-direct" data-write-only>甲侧直写</button>
+        <button type="button" id="btn-tc04-shadow" data-write-only>乙侧影子</button>
+        <button type="button" id="btn-tc04-promote" data-write-only>升正</button>
+      </div>
+      <div class="card-head" style="margin-top:10px"><h2>TC04 门闩对账（三面同缺）</h2><button type="button" id="btn-audit">对账</button></div>
+      <div id="audit-box" class="muted">未对账</div>
+      <pre id="tc04-out" class="mono"></pre>
+    </section>
+    <section class="card">
       <h2>阻断队列（只读）</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>

@@ -19,6 +19,18 @@ def get_item(item_id: int) -> dict[str, Any] | None:
     return dict(r) if r else None
 
 
+def _resolve_curve(batch_no: str, explicit: str) -> str:
+    explicit = (explicit or "").strip()
+    if explicit:
+        return explicit
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT curve_no FROM press_curve WHERE batch_no=? ORDER BY id DESC LIMIT 1",
+            (batch_no,),
+        ).fetchone()
+    return str(row["curve_no"]) if row else ""
+
+
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     data = dict(payload or {})
     data.setdefault("status", '未记')
@@ -32,6 +44,14 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
         raise ValueError("tc90_s不能为空")
     if data.get("status") in (None, ""):
         raise ValueError("status不能为空")
+
+    # 能定位到曲线就走 TC04 门闩：未闭同事务拒写主行与挂靠边，已闭才落正式读点。
+    curve_no = _resolve_curve(str(data.get("batch_no")), str(data.get("curve_no") or ""))
+    if curve_no:
+        from services import tc04_gate
+        return tc04_gate.record_tc90_direct({**data, "curve_no": curve_no}, actor)
+
+    # 无曲线可挂：只落孤立主行，永不进入正式硫变集合（formal_set 只认挂靠边）。
     data["tc90_s"] = float(data["tc90_s"])
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()
@@ -46,7 +66,7 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
         )
         conn.commit()
         item_id = int(cur.lastrowid)
-    audit("rheometer_point", item_id, "create", "硫变仪读点写入", actor)
+    audit("rheometer_point", item_id, "create", "硫变仪读点写入（未挂曲线，不入正式集合）", actor)
     item = get_item(item_id)
     if not item:
         raise ValueError("写入后读取失败")
@@ -88,7 +108,28 @@ def summarize() -> dict[str, Any]:
     for r in rows:
         st = str(r.get("status") or "未知")
         by[st] = by.get(st, 0) + 1
-    return {"title": "硫变仪读点", "total": len(rows), "by_status": by}
+    return {
+        "title": "硫变仪读点",
+        "total": len(rows),
+        "by_status": by,
+        "formal_total": formal_count(),
+        "note_unclosed": "未挂闭档键边的读点不计入正式硫变集合",
+    }
+
+
+def formal_set() -> list[dict[str, Any]]:
+    """正式硫变集合：只含已挂闭档键边的读点。未挂边主行不得进入下游读集。"""
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT p.*, e.closure_key FROM rheometer_point p"
+            " JOIN rheometer_edge e ON e.rheo_id = p.id"
+            " ORDER BY p.id DESC"
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def formal_count() -> int:
+    return len(formal_set())
 
 
 def page_bundle() -> dict[str, Any]:

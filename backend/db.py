@@ -97,6 +97,51 @@ CREATE TABLE IF NOT EXISTS cure_cert(
   created_at TEXT,
   updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS curve_closure(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  curve_no TEXT NOT NULL UNIQUE,
+  batch_no TEXT NOT NULL,
+  closed_at TEXT,
+  closed_by TEXT,
+  note TEXT
+);
+CREATE TABLE IF NOT EXISTS rheometer_edge(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  rheo_id INTEGER NOT NULL UNIQUE,
+  curve_no TEXT NOT NULL,
+  closure_key TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  tc90_s REAL NOT NULL,
+  linked_at TEXT,
+  actor TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_rheometer_edge_closure
+  ON rheometer_edge(closure_key);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_rheometer_edge_closure_unique
+  ON rheometer_edge(closure_key);
+CREATE TABLE IF NOT EXISTS tc90_claim(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  curve_no TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  rheo_no TEXT NOT NULL,
+  tc90_s REAL NOT NULL,
+  track TEXT NOT NULL,
+  state TEXT NOT NULL,
+  note TEXT,
+  actor TEXT,
+  created_at TEXT,
+  updated_at TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_tc90_claim_curve_track
+  ON tc90_claim(curve_no, track);
+CREATE TABLE IF NOT EXISTS curve_detail(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  curve_no TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  text TEXT NOT NULL,
+  actor TEXT,
+  created_at TEXT
+);
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT UNIQUE NOT NULL,

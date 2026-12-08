@@ -32,6 +32,33 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
         raise ValueError("rfv不能为空")
     if data.get("status") in (None, ""):
         raise ValueError("status不能为空")
+
+    # 均匀席也不准预挂：能定位到曲线时，曲线未闭同拒（不落均匀性测行）。
+    curve_no = str(data.get("curve_no") or "").strip()
+    if not curve_no:
+        with connect() as c0:
+            row = c0.execute(
+                "SELECT curve_no FROM press_curve WHERE batch_no=? ORDER BY id DESC LIMIT 1",
+                (str(data.get("batch_no")),),
+            ).fetchone()
+        curve_no = str(row["curve_no"]) if row else ""
+    if curve_no:
+        from services import tc04_gate
+        with connect() as c1:
+            if not tc04_gate.is_closed(c1, curve_no):
+                st = tc04_gate.curve_state(curve_no) or {}
+                tc04_gate.note_curve_detail(
+                    c1,
+                    curve_no,
+                    "未闭拒写",
+                    f"均匀席预挂被拒（当前态={st.get('status')}），曲线未闭",
+                    actor,
+                )
+                c1.commit()
+                raise tc04_gate.UnclosedCurveError(
+                    curve_no, str(st.get("status") or "未知"), action="均匀性测预挂"
+                )
+
     data["rfv"] = float(data["rfv"])
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()

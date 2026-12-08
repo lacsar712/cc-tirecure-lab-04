@@ -88,7 +88,34 @@ def summarize() -> dict[str, Any]:
     for r in rows:
         st = str(r.get("status") or "未知")
         by[st] = by.get(st, 0) + 1
-    return {"title": "出模冷却", "total": len(rows), "by_status": by}
+    return {
+        "title": "出模冷却",
+        "total": len(rows),
+        "by_status": by,
+        "coolable_total": coolable_count(),
+        "read_set": "已闭曲线集合",
+    }
+
+
+def coolable_set() -> list[dict[str, Any]]:
+    """可冷集合：只读已闭曲线集合（curve_closure 主表 + 曲线态=已完成），
+    并要求该闭档键上已有正式硫变读点（齐套读点）。未闭与未挂点一律不得入集。"""
+    from services.tc04_gate import CLOSED_STATUS
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT c.curve_no, c.batch_no, c.closed_at, p.rheo_no, p.tc90_s"
+            " FROM curve_closure c"
+            " JOIN press_curve pc ON pc.curve_no = c.curve_no AND pc.status = ?"
+            " JOIN rheometer_edge e ON e.closure_key = c.curve_no"
+            " JOIN rheometer_point p ON p.id = e.rheo_id"
+            " ORDER BY c.id DESC",
+            (CLOSED_STATUS,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def coolable_count() -> int:
+    return len(coolable_set())
 
 
 def page_bundle() -> dict[str, Any]:

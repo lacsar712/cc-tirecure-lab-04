@@ -58,6 +58,26 @@ window.TC = {
       `<div class="chip ${c.ok ? "ok" : "warn"}">${c.title}: ${c.ok ? "可继续" : "阻断"}</div> <span class="muted">${c.detail}</span><br/>`
     ).join("");
   },
+  renderAudit(el, audit) {
+    if (!el || !audit) return;
+    const s = audit.surfaces || {};
+    const acc = audit.accounting || {};
+    const chip = (ok) => `<span class="chip ${ok ? "ok" : "warn"}">${ok ? "齐套" : "红"}</span>`;
+    const surfaces = [
+      ["曲线占用区", s.curve_occupancy],
+      ["硫变排队栏", s.rheo_queue],
+      ["出模进度卡", s.demold_progress]
+    ].map(([name, v]) => {
+      if (!v) return "";
+      const extra = v.open_curves ? " · 开曲线=" + v.open_curves.join(",") :
+        v.leaked_batches && v.leaked_batches.length ? " · 漏批=" + v.leaked_batches.join(",") : "";
+      return `<div>${chip(v.ok)} <strong>${name}</strong> <span class="muted">${v.detail || ""}${extra}</span></div>`;
+    }).join("");
+    const acct = `<div>${chip(acc.identity_ok)} <strong>账实同源</strong> <span class="muted">边=${acc.edge_count} 主行=${acc.official_count} 闭档=${acc.closure_rows} 双读=${acc.dual_read_violation ? "有" : "无"}</span></div>`;
+    const red = (audit.services_red || []);
+    const redLine = `<div>${chip(red.length === 0)} <strong>分服务救绿</strong> <span class="muted">${red.length ? red.join(" / ") : "无红面"}</span></div>`;
+    el.innerHTML = surfaces + acct + redLine + `<div>${chip(!!audit.all_green)} <strong>整链</strong></div>`;
+  },
   async get(url) {
     const r = await fetch(url, { credentials: "same-origin", headers: this.headers() });
     if (r.status === 401) { this.setToken(""); location.href = "/login"; throw new Error("未登录"); }

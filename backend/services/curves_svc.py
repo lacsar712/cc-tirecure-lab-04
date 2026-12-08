@@ -68,6 +68,10 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
         )
         conn.commit()
     audit("press_curve", item_id, "status", transition_note("press_curve", str(old.get("status")), status), actor)
+    if status == "已完成":
+        # 曲线态入已完成即闭档，写闭档键主表（出模改读已闭集合的前提）
+        from services import tc04_gate
+        tc04_gate.close_curve(str(old["curve_no"]), actor, "status=已完成")
     item = get_item(item_id)
     if not item:
         raise ValueError("记录不存在")

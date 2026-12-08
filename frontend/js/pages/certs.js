@@ -31,6 +31,14 @@
         TC.renderReadiness(document.getElementById("readiness-box"), out.readiness);
       } catch (ex) { TC.flash(ex, true); }
     };
+    const btnAudit = document.getElementById("btn-audit");
+    if (btnAudit) btnAudit.onclick = async () => {
+      try {
+        const ref = document.getElementById("cross-ref").value.trim();
+        const audit = await TC.get("/api/tc04/audit?ref=" + encodeURIComponent(ref));
+        TC.renderAudit(document.getElementById("audit-box"), audit);
+      } catch (ex) { TC.flash(ex, true); }
+    };
   }
   function start() {
     bind();
